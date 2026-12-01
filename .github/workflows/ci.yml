@@ -49,15 +49,15 @@ jobs:
 
       # vsce runs `vscode:prepublish` (npm run compile) itself.
       - name: Package
-        run: npx vsce package --no-dependencies --out laravel2dbml.vsix
+        run: npx vsce package --no-dependencies --out dbml-for-laravel.vsix
 
       - name: Check the VSIX contains the compiled entry point
         run: |
-          unzip -l laravel2dbml.vsix
-          unzip -p laravel2dbml.vsix extension/out/extension.js > /dev/null
+          unzip -l dbml-for-laravel.vsix
+          unzip -p dbml-for-laravel.vsix extension/out/extension.js > /dev/null
 
       - uses: actions/upload-artifact@v4
         with:
-          name: laravel2dbml-vsix
-          path: laravel2dbml.vsix
+          name: dbml-for-laravel-vsix
+          path: dbml-for-laravel.vsix
           if-no-files-found: error

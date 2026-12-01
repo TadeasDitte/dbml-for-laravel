@@ -1,4 +1,4 @@
-# Laravel to DBML
+# DBML for Laravel
 
 A VS Code extension that reads your Laravel migrations and writes a
 [DBML](https://dbml.dbdiagram.io/) schema file into a folder you choose, ready to
@@ -13,27 +13,27 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
 | Command | What it does |
 | --- | --- |
-| **Laravel to DBML: Generate DBML File** | Writes the DBML to the folder in `laravel2dbml.outputFolder`. |
-| **Laravel to DBML: Generate DBML File To Folder...** | Asks for a folder, writes there, and offers to remember it as this project's default. |
-| **Laravel to DBML: Preview DBML (unsaved)** | Opens the DBML in a scratch editor without writing a file. |
+| **DBML for Laravel: Generate DBML File** | Writes the DBML to the folder in `dbmlForLaravel.outputFolder`. |
+| **DBML for Laravel: Generate DBML File To Folder...** | Asks for a folder, writes there, and offers to remember it as this project's default. |
+| **DBML for Laravel: Preview DBML (unsaved)** | Opens the DBML in a scratch editor without writing a file. |
 
 ## Settings
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `laravel2dbml.migrationsPath` | `database/migrations` | Where the migrations are. Relative to the workspace folder, or absolute. Sub-folders are included. |
-| `laravel2dbml.outputFolder` | `dbml` | Folder the file is written to. Created if missing. |
-| `laravel2dbml.outputFileName` | `schema.dbml` | Name of the generated file. |
-| `laravel2dbml.generateOnSave` | `false` | Regenerate whenever a migration file is saved. |
-| `laravel2dbml.openAfterGenerate` | `false` | Open the file after writing it. |
-| `laravel2dbml.projectName` | workspace folder name | Name in the DBML `Project` block. |
-| `laravel2dbml.databaseType` | `MySQL` | `database_type` in the `Project` block. |
-| `laravel2dbml.excludeTables` | `["migrations"]` | Tables to leave out. `*` wildcards work, e.g. `cache_*`. |
-| `laravel2dbml.inferRelationships` | `false` | Also add refs for `*_id` columns with no explicit foreign key, when a table of the matching name exists. |
-| `laravel2dbml.includeIndexes` | `true` | Emit `indexes { }` blocks. |
-| `laravel2dbml.includeTableGroups` | `false` | Group tables by the migration that created them. |
-| `laravel2dbml.sortTables` | `migration` | `migration` keeps creation order; `alphabetical` sorts by name. |
-| `laravel2dbml.noteSource` | `true` | Add the generated-at header comment. |
+| `dbmlForLaravel.migrationsPath` | `database/migrations` | Where the migrations are. Relative to the workspace folder, or absolute. Sub-folders are included. |
+| `dbmlForLaravel.outputFolder` | `dbml` | Folder the file is written to. Created if missing. |
+| `dbmlForLaravel.outputFileName` | `schema.dbml` | Name of the generated file. |
+| `dbmlForLaravel.generateOnSave` | `false` | Regenerate whenever a migration file is saved. |
+| `dbmlForLaravel.openAfterGenerate` | `false` | Open the file after writing it. |
+| `dbmlForLaravel.projectName` | workspace folder name | Name in the DBML `Project` block. |
+| `dbmlForLaravel.databaseType` | `MySQL` | `database_type` in the `Project` block. |
+| `dbmlForLaravel.excludeTables` | `["migrations"]` | Tables to leave out. `*` wildcards work, e.g. `cache_*`. |
+| `dbmlForLaravel.inferRelationships` | `false` | Also add refs for `*_id` columns with no explicit foreign key, when a table of the matching name exists. |
+| `dbmlForLaravel.includeIndexes` | `true` | Emit `indexes { }` blocks. |
+| `dbmlForLaravel.includeTableGroups` | `false` | Group tables by the migration that created them. |
+| `dbmlForLaravel.sortTables` | `migration` | `migration` keeps creation order; `alphabetical` sorts by name. |
+| `dbmlForLaravel.noteSource` | `true` | Add the generated-at header comment. |
 
 All settings are per-workspace-folder, so a multi-root workspace can point each
 project at its own output folder.
@@ -68,7 +68,7 @@ the final state of the schema, not a dump of the first `Schema::create` it finds
   does, pluralising the column name with the `_id` suffix removed.
 - `foreignIdFor(User::class)` resolves to `user_id` on `users`.
 
-Anything it cannot make sense of is skipped and logged to the **Laravel to DBML**
+Anything it cannot make sense of is skipped and logged to the **DBML for Laravel**
 output channel rather than silently dropped. Refs pointing at a table that is not in
 the output, because it was excluded, or lives outside the migrations, are dropped
 and logged, since `dbdiagram.io` rejects a ref to an unknown table.
@@ -85,7 +85,7 @@ reported in the output channel.
 The same generator runs outside VS Code, which is handy in CI:
 
 ```bash
-npx laravel2dbml database/migrations dbml schema.dbml
+npx dbml-for-laravel database/migrations dbml schema.dbml
 ```
 
 Options: `--infer`, `--no-indexes`, `--sort`, `--no-header`.

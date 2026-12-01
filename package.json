@@ -1,6 +1,6 @@
 {
-  "name": "laravel2dbml",
-  "displayName": "Laravel to DBML",
+  "name": "dbml-for-laravel",
+  "displayName": "DBML for Laravel",
   "description": "Generate a DBML schema file from your Laravel migrations.",
   "version": "1.1.0",
   "publisher": "TadeasDitte",
@@ -32,66 +32,66 @@
   ],
   "main": "./out/extension.js",
   "bin": {
-    "laravel2dbml": "./out/cli.js"
+    "dbml-for-laravel": "./out/cli.js"
   },
   "activationEvents": [
     "workspaceContains:**/database/migrations/*.php",
-    "onCommand:laravel2dbml.generate",
-    "onCommand:laravel2dbml.generateTo",
-    "onCommand:laravel2dbml.preview"
+    "onCommand:dbmlForLaravel.generate",
+    "onCommand:dbmlForLaravel.generateTo",
+    "onCommand:dbmlForLaravel.preview"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "laravel2dbml.generate",
-        "title": "Laravel to DBML: Generate DBML File",
-        "category": "Laravel to DBML"
+        "command": "dbmlForLaravel.generate",
+        "title": "DBML for Laravel: Generate DBML File",
+        "category": "DBML for Laravel"
       },
       {
-        "command": "laravel2dbml.generateTo",
-        "title": "Laravel to DBML: Generate DBML File To Folder...",
-        "category": "Laravel to DBML"
+        "command": "dbmlForLaravel.generateTo",
+        "title": "DBML for Laravel: Generate DBML File To Folder...",
+        "category": "DBML for Laravel"
       },
       {
-        "command": "laravel2dbml.preview",
-        "title": "Laravel to DBML: Preview DBML (unsaved)",
-        "category": "Laravel to DBML"
+        "command": "dbmlForLaravel.preview",
+        "title": "DBML for Laravel: Preview DBML (unsaved)",
+        "category": "DBML for Laravel"
       }
     ],
     "configuration": {
-      "title": "Laravel to DBML",
+      "title": "DBML for Laravel",
       "properties": {
-        "laravel2dbml.migrationsPath": {
+        "dbmlForLaravel.migrationsPath": {
           "type": "string",
           "default": "database/migrations",
           "markdownDescription": "Folder containing the Laravel migrations, relative to the workspace folder (or an absolute path). Migrations in sub-folders are included."
         },
-        "laravel2dbml.outputFolder": {
+        "dbmlForLaravel.outputFolder": {
           "type": "string",
           "default": "dbml",
           "markdownDescription": "Folder the DBML file is written to, relative to the workspace folder (or an absolute path). Created if it does not exist."
         },
-        "laravel2dbml.outputFileName": {
+        "dbmlForLaravel.outputFileName": {
           "type": "string",
           "default": "schema.dbml",
           "description": "File name of the generated DBML file."
         },
-        "laravel2dbml.generateOnSave": {
+        "dbmlForLaravel.generateOnSave": {
           "type": "boolean",
           "default": false,
           "description": "Regenerate the DBML file whenever a migration file inside the migrations folder is saved."
         },
-        "laravel2dbml.openAfterGenerate": {
+        "dbmlForLaravel.openAfterGenerate": {
           "type": "boolean",
           "default": false,
           "description": "Open the generated DBML file in an editor after generating it."
         },
-        "laravel2dbml.projectName": {
+        "dbmlForLaravel.projectName": {
           "type": "string",
           "default": "",
           "description": "Name used in the DBML `Project` block. Defaults to the workspace folder name."
         },
-        "laravel2dbml.databaseType": {
+        "dbmlForLaravel.databaseType": {
           "type": "string",
           "default": "MySQL",
           "enum": [
@@ -103,7 +103,7 @@
           ],
           "description": "database_type recorded in the DBML Project block."
         },
-        "laravel2dbml.excludeTables": {
+        "dbmlForLaravel.excludeTables": {
           "type": "array",
           "items": {
             "type": "string"
@@ -113,22 +113,22 @@
           ],
           "description": "Table names to leave out of the generated DBML. Supports * wildcards."
         },
-        "laravel2dbml.inferRelationships": {
+        "dbmlForLaravel.inferRelationships": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "Also add refs for `*_id` columns that have no explicit foreign key, when a table with the matching name exists."
         },
-        "laravel2dbml.includeIndexes": {
+        "dbmlForLaravel.includeIndexes": {
           "type": "boolean",
           "default": true,
           "description": "Emit an `indexes { }` block for each table."
         },
-        "laravel2dbml.includeTableGroups": {
+        "dbmlForLaravel.includeTableGroups": {
           "type": "boolean",
           "default": false,
           "description": "Group tables by the migration file they were created in using TableGroup blocks."
         },
-        "laravel2dbml.sortTables": {
+        "dbmlForLaravel.sortTables": {
           "type": "string",
           "default": "migration",
           "enum": [
@@ -141,7 +141,7 @@
           ],
           "description": "Order of the tables in the generated file."
         },
-        "laravel2dbml.noteSource": {
+        "dbmlForLaravel.noteSource": {
           "type": "boolean",
           "default": true,
           "description": "Add a comment header recording when the file was generated and from where."

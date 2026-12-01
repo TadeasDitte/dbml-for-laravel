@@ -48,7 +48,7 @@ async function main(argv: string[]): Promise<number> {
 
 function usage(): string {
   return [
-    'Usage: laravel2dbml [migrations-dir] [output-dir] [file-name] [options]',
+    'Usage: dbml-for-laravel [migrations-dir] [output-dir] [file-name] [options]',
     '',
     'Options:',
     '  --infer        also add refs for *_id columns with no explicit foreign key',

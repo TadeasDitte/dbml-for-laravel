@@ -11,10 +11,10 @@
 
 First release.
 
-- `Laravel to DBML: Generate DBML File` writes the schema to the configured folder.
-- `Laravel to DBML: Generate DBML File To Folder...` picks the folder interactively and
+- `DBML for Laravel: Generate DBML File` writes the schema to the configured folder.
+- `DBML for Laravel: Generate DBML File To Folder...` picks the folder interactively and
   can save the choice as the project default.
-- `Laravel to DBML: Preview DBML (unsaved)` opens the result in an untitled editor.
+- `DBML for Laravel: Preview DBML (unsaved)` opens the result in an untitled editor.
 - Replays every migration in order, so columns added, changed, renamed or dropped by
   later migrations are reflected in the output, as are dropped and renamed tables.
 - Reads column types and modifiers, single and composite indexes, primary keys,
@@ -22,4 +22,4 @@ First release.
   `rememberToken()`.
 - Reads foreign keys from `constrained()`, `foreign()->references()->on()` and the
   `cascadeOnDelete()` family, and can optionally infer refs from `*_id` column names.
-- Optional regenerate-on-save, table groups, and a standalone `laravel2dbml` CLI.
+- Optional regenerate-on-save, table groups, and a standalone `dbml-for-laravel` CLI.

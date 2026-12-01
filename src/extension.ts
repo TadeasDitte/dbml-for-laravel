@@ -8,13 +8,13 @@ import { Diagnostic } from './types';
 let output: vscode.OutputChannel;
 
 export function activate(context: vscode.ExtensionContext): void {
-  output = vscode.window.createOutputChannel('Laravel to DBML');
+  output = vscode.window.createOutputChannel('DBML for Laravel');
   context.subscriptions.push(output);
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('laravel2dbml.generate', () => runGenerate()),
-    vscode.commands.registerCommand('laravel2dbml.generateTo', () => runGenerateTo()),
-    vscode.commands.registerCommand('laravel2dbml.preview', () => runPreview()),
+    vscode.commands.registerCommand('dbmlForLaravel.generate', () => runGenerate()),
+    vscode.commands.registerCommand('dbmlForLaravel.generateTo', () => runGenerateTo()),
+    vscode.commands.registerCommand('dbmlForLaravel.preview', () => runPreview()),
     vscode.workspace.onDidSaveTextDocument((document) => onSave(document)),
   );
 }
@@ -33,7 +33,7 @@ interface Resolved {
 }
 
 function config(folder: vscode.WorkspaceFolder): vscode.WorkspaceConfiguration {
-  return vscode.workspace.getConfiguration('laravel2dbml', folder.uri);
+  return vscode.workspace.getConfiguration('dbml-for-laravel', folder.uri);
 }
 
 function resolvePath(folder: vscode.WorkspaceFolder, value: string): string {
@@ -52,7 +52,7 @@ function displayPath(folder: vscode.WorkspaceFolder, target: string): string {
 async function pickFolder(): Promise<vscode.WorkspaceFolder | undefined> {
   const folders = vscode.workspace.workspaceFolders;
   if (!folders || folders.length === 0) {
-    vscode.window.showErrorMessage('Laravel to DBML: open a folder or workspace first.');
+    vscode.window.showErrorMessage('DBML for Laravel: open a folder or workspace first.');
     return undefined;
   }
   if (folders.length === 1) {
@@ -118,11 +118,11 @@ async function runGenerate(overrideFolder?: string, silent = false): Promise<voi
     report(result, resolved, silent);
   } catch (error) {
     if (error instanceof GenerateError) {
-      vscode.window.showErrorMessage(`Laravel to DBML: ${error.message}`);
+      vscode.window.showErrorMessage(`DBML for Laravel: ${error.message}`);
       return;
     }
     const message = error instanceof Error ? error.message : String(error);
-    vscode.window.showErrorMessage(`Laravel to DBML: generation failed - ${message}`);
+    vscode.window.showErrorMessage(`DBML for Laravel: generation failed - ${message}`);
     output.appendLine(`[error] ${message}`);
   }
 }
@@ -179,7 +179,7 @@ async function runPreview(): Promise<void> {
     await vscode.window.showTextDocument(document, { preview: false });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    vscode.window.showErrorMessage(`Laravel to DBML: ${message}`);
+    vscode.window.showErrorMessage(`DBML for Laravel: ${message}`);
   }
 }
 
@@ -203,7 +203,7 @@ function report(result: GenerateResult, resolved: Resolved, silent: boolean): vo
   const actions = result.diagnostics.length ? ['Open file', 'Show log'] : ['Open file'];
   void vscode.window
     .showInformationMessage(
-      `Laravel to DBML: wrote ${where} (${summary})`
+      `DBML for Laravel: wrote ${where} (${summary})`
       + (result.diagnostics.length ? ` with ${result.diagnostics.length} note(s)` : ''),
       ...actions,
     )

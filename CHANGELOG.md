@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/TadeasDitte/laravel2dbml/compare/v0.1.0...v0.1.1) (2026-12-01)
+
+
+### Refactoring
+
+* cleanup ([1580bd9](https://github.com/TadeasDitte/laravel2dbml/commit/1580bd9ed6614d66e4aa92dad6a2582145fe4b45))
+
 ## 0.1.0 (unreleased)
 
 First release.

@@ -2,7 +2,7 @@
   "name": "laravel2dbml",
   "displayName": "Laravel to DBML",
   "description": "Generate a DBML schema file from your Laravel migrations.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "TadeasDitte",
   "license": "AGPL-3.0-only",
   "repository": {

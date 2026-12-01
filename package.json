@@ -5,6 +5,7 @@
   "version": "1.1.0",
   "publisher": "TadeasDitte",
   "license": "AGPL-3.0-only",
+  "icon": "images/logo.png",  
   "repository": {
     "type": "git",
     "url": "https://github.com/TadeasDitte/laravel2dbml.git"

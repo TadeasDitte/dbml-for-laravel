@@ -143,31 +143,6 @@ Anything that is not a conventional commit is simply left out of the changelog.
 `workflow_dispatch` on the same workflow has a **publish** checkbox, for shipping the
 current `main` without going through a release PR.
 
-### One-time Marketplace setup
-
-1. **Create the publisher.** Sign in at
-   [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage)
-   with a Microsoft account and choose *Create publisher*. The **ID** must equal the
-   `publisher` field in `package.json` (`tadeas-ditte`) and can never be changed; the
-   display name can.
-2. **Set up Trusted Publishing.** Open the publisher, select *Trusted Publishing* >
-   *Create*, and enter the repository owner, the repository name, and the workflow
-   file name `publish.yml`. Leave *Environment* blank. On a private repository the
-   workflow has to run within 48 hours of creating the policy.
-
-No token is stored anywhere. The workflow mints a short-lived OIDC credential
-(`permissions: id-token: write`, then `vsce publish --oidc`), which is why Azure
-DevOps Personal Access Tokens are not needed — global PATs were retired on
-2026-12-01.
-
-### Publishing from a laptop instead
-
-Trusted Publishing only works from CI. To publish by hand you need a Microsoft Entra
-ID managed identity added to the publisher as a *Contributor*, then:
-
-```bash
-npx vsce publish --azure-credential
-```
 
 ### Open VSX (optional)
 
@@ -176,13 +151,6 @@ than the Microsoft Marketplace. Create a namespace and token there, add the toke
 an `OPEN_VSX_TOKEN` repository secret, and the publish workflow picks it up
 automatically. Without the secret that step is skipped.
 
-### Before the first publish
-
-- Add an `icon`: a PNG of at least 128×128, referenced from `package.json`. SVG is
-  rejected at publish time.
-- The extension `name` has to be unique across the whole Marketplace, and a name that
-  has been published and removed stays reserved permanently.
-
 ## Syntax highlighting
 
 VS Code has no built-in DBML grammar. Install any DBML extension from the
@@ -190,4 +158,8 @@ Marketplace if you want the generated file coloured.
 
 ## License
 
-AGPL
+AGPL 3.0
+
+## Notice
+
+This project is **NOT** endorsed by Laravel nor DBML

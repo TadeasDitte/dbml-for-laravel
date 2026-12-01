@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.1](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.1.0...v1.1.1) (2026-12-01)
+
+
+### Bug fixes
+
+* update repository URLs in changelog and package.json to reflect new project name ([b77508d](https://github.com/TadeasDitte/dbml-for-laravel/commit/b77508d071c52f73c11722e5cb276277d2732daa))
+
+
+### Refactoring
+
+* rename extension and update related files from 'laravel2dbml' to 'dbml-for-laravel' ([39d59ab](https://github.com/TadeasDitte/dbml-for-laravel/commit/39d59abaca7b98d7e6c870b9433606934a91f95c))
+* updated readme and added icon to package.json ([e7dd0aa](https://github.com/TadeasDitte/dbml-for-laravel/commit/e7dd0aa9e6d93bb86b24c05c38d7e08d6e7f0c16))
+
 ## [1.1.0](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.0.0...v1.1.0) (2026-12-01)
 
 

@@ -1,0 +1,13 @@
+.vscode/**
+src/**
+out/test/**
+out/**/*.map
+node_modules/**
+tsconfig.json
+.gitignore
+**/*.vsix
+examples/**
+.github/**
+release-please-config.json
+.release-please-manifest.json
+.npmrc

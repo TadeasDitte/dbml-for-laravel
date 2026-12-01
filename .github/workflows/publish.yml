@@ -1,0 +1,95 @@
+# The file name of this workflow (publish.yml) is part of the Marketplace
+# Trusted Publishing policy. Renaming it breaks publishing until the policy
+# is updated to match.
+#
+# release-please keeps a "chore(main): release x.y.z" pull request open,
+# accumulating every conventional commit landed on main. Merging that PR tags
+# the release, and the publish job below then ships it.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the current main to the Marketplace without waiting for a release PR
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    name: Release PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Build and publish
+    needs: release-please
+    # Either release-please just cut a release, or someone asked for a manual one.
+    if: needs.release-please.outputs.released == 'true' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # attach the VSIX to the release
+      id-token: write   # mint the OIDC token Trusted Publishing exchanges
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+      TAG: ${{ needs.release-please.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Check out the release commit, not whatever landed on main since.
+          ref: ${{ needs.release-please.outputs.tag || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Resolve the version
+        id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Package
+        run: npx vsce package --no-dependencies --out "dbml-for-laravel-${{ steps.v.outputs.version }}.vsix"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbml-for-laravel-vsix
+          path: '*.vsix'
+          if-no-files-found: error
+
+      - name: Attach the VSIX to the release
+        if: needs.release-please.outputs.released == 'true'
+        run: gh release upload "$TAG" "dbml-for-laravel-${{ steps.v.outputs.version }}.vsix" --clobber
+
+      # Trusted Publishing: no stored token. The OIDC credential is valid for
+      # 15 minutes and each token can only be exchanged once, so this runs last.
+      - name: VS Code Marketplace
+        run: npx vsce publish --oidc --packagePath "dbml-for-laravel-${{ steps.v.outputs.version }}.vsix"
+
+      # Optional: Open VSX serves VSCodium, Cursor, Windsurf and Gitpod.
+      # Runs only if you add an OPEN_VSX_TOKEN repository secret.
+      - name: Open VSX
+        if: env.OVSX_PAT != ''
+        run: npx ovsx publish "dbml-for-laravel-${{ steps.v.outputs.version }}.vsix" --pat "$OVSX_PAT"

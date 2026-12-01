@@ -8,12 +8,12 @@
   "icon": "images/logo.png",  
   "repository": {
     "type": "git",
-    "url": "https://github.com/TadeasDitte/laravel2dbml.git"
+    "url": "https://github.com/TadeasDitte/dbml-for-laravel.git"
   },
   "bugs": {
-    "url": "https://github.com/TadeasDitte/laravel2dbml/issues"
+    "url": "https://github.com/TadeasDitte/dbml-for-laravel/issues"
   },
-  "homepage": "https://github.com/TadeasDitte/laravel2dbml#readme",
+  "homepage": "https://github.com/TadeasDitte/dbml-for-laravel#readme",
   "engines": {
     "vscode": "^1.85.0",
     "node": ">=18"

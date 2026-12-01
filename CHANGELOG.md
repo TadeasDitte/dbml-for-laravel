@@ -1,11 +1,11 @@
 # Changelog
 
-## [1.1.0](https://github.com/TadeasDitte/laravel2dbml/compare/v1.0.0...v1.1.0) (2026-12-01)
+## [1.1.0](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.0.0...v1.1.0) (2026-12-01)
 
 
 ### Features
 
-* logo ([3c50a04](https://github.com/TadeasDitte/laravel2dbml/commit/3c50a041e0f6214792ed1c21b7ed2e8e60c90d15))
+* logo ([3c50a04](https://github.com/TadeasDitte/dbml-for-laravel/commit/3c50a041e0f6214792ed1c21b7ed2e8e60c90d15))
 
 ## 0.1.0 (unreleased)
 

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit -p .
+
+      - name: Unit tests
+        run: npm test
+
+  package:
+    name: Build VSIX
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # vsce runs `vscode:prepublish` (npm run compile) itself.
+      - name: Package
+        run: npx vsce package --no-dependencies --out laravel2dbml.vsix
+
+      - name: Check the VSIX contains the compiled entry point
+        run: |
+          unzip -l laravel2dbml.vsix
+          unzip -p laravel2dbml.vsix extension/out/extension.js > /dev/null
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laravel2dbml-vsix
+          path: laravel2dbml.vsix
+          if-no-files-found: error

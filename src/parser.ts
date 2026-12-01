@@ -1,8 +1,3 @@
-/**
- * Turns Laravel migration source into an ordered list of schema actions.
- * Only the `up()` side of a migration is read.
- */
-
 import {
   Call, argAt, arrayValues, isStringLiteral, matchBracket, parseChain, skipString,
   splitArgs, splitStatements, stringValue, stripComments, stripNamedArg,
@@ -33,17 +28,12 @@ export interface ParseResult {
   warnings: string[];
 }
 
-/** Parse one migration file. */
 export function parseMigration(source: string): ParseResult {
   const clean = stripComments(source);
   const body = extractUpBody(clean) ?? clean;
   return parseSchemaCalls(body);
 }
 
-/**
- * Body of the `up()` method. Handles `public function up(): void`,
- * anonymous-class migrations and the old class-based style alike.
- */
 export function extractUpBody(source: string): string | undefined {
   const pattern = /function\s+up\s*\(/g;
   let match: RegExpExecArray | null;
@@ -57,7 +47,6 @@ export function extractUpBody(source: string): string | undefined {
     if (braceAt === -1) {
       continue;
     }
-    // Guard against an abstract/interface declaration ending in `;`.
     const between = source.slice(parenEnd + 1, braceAt);
     if (between.includes(';') || between.includes('function')) {
       continue;
@@ -95,9 +84,6 @@ function parseSchemaCalls(body: string): ParseResult {
   return { actions, warnings };
 }
 
-/**
- * Read `create('x', fn)` or `connection('y')->table('x', fn)` after `Schema::`.
- */
 function parseChainFromFacade(body: string, from: number): { chain: Call[]; endsAt: number } | undefined {
   const nameMatch = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(body.slice(from));
   if (!nameMatch) {
@@ -112,14 +98,12 @@ function parseChainFromFacade(body: string, from: number): { chain: Call[]; ends
     name: nameMatch[1],
     args: splitTopLevel(body.slice(openAt + 1, closeAt)),
   };
-  // Bound the chain to this statement, or it would keep following `->` calls
-  // into the statements that come after it.
+
   const endsAt = statementEnd(body, closeAt + 1);
   const chain = [first, ...parseChain(body.slice(0, endsAt), closeAt + 1)];
   return { chain, endsAt };
 }
 
-/** Offset of the `;` that ends the statement containing `from`. */
 function statementEnd(body: string, from: number): number {
   let depth = 0;
   let i = from;
@@ -145,8 +129,6 @@ function statementEnd(body: string, from: number): number {
 }
 
 function splitTopLevel(text: string): string[] {
-  // Closures contain commas; splitArgs respects brackets and a closure body is
-  // wrapped in braces, so the closure stays in one piece.
   return splitArgs(text);
 }
 
@@ -184,14 +166,12 @@ function actionForCall(call: Call, _body: string, warnings: string[]): Action | 
   }
 }
 
-/** Pull the Blueprint closure out of a Schema::create/table argument list. */
 function parseClosure(args: string[], warnings: string[], table: string): Statement[] {
   const closure = args.find((arg) => /\b(function|fn)\s*\(/.test(arg));
   if (!closure) {
     return [];
   }
 
-  // Arrow functions have no braces: `fn (Blueprint $t) => $t->id()`.
   if (/^\s*(static\s+)?fn\s*\(/.test(closure)) {
     const openAt = closure.indexOf('(');
     const closeAt = matchBracket(closure, openAt);
@@ -215,7 +195,6 @@ function parseClosure(args: string[], warnings: string[], table: string): Statem
   return parseBlueprintBody(inner, warnings, table);
 }
 
-/** Parse the statements inside a Blueprint closure. */
 export function parseBlueprintBody(body: string, warnings: string[], table: string): Statement[] {
   const statements: Statement[] = [];
   for (const raw of splitStatements(body)) {
@@ -244,14 +223,11 @@ interface ColumnSpec {
   primary?: boolean;
   increment?: boolean;
   nullable?: boolean;
-  /** Extra columns the single call produces, e.g. `timestamps()`. */
   extra?: Array<{ name: string; type: string; nullable?: boolean }>;
-  /** Index the call creates by itself, e.g. `morphs()`. */
   index?: Index;
   enumValues?: string[];
   defaultValue?: string;
   note?: string;
-  /** Column name when the call names it itself. */
   name?: string;
 }
 
@@ -309,7 +285,6 @@ const TIME_TYPES: Record<string, string> = {
   year: 'year',
 };
 
-/** Translate the first call of a chain into a column spec, if it makes one. */
 function columnSpec(call: Call, table: string): ColumnSpec | undefined {
   const { name: method, args } = call;
 
@@ -462,13 +437,11 @@ const UPDATE_SHORTHANDS: Record<string, RefAction> = {
   noActionOnUpdate: 'no action',
 };
 
-/** Turn one `$table->...` chain into zero or more statements. */
 function interpretChain(chain: Call[], warnings: string[], table: string): Statement[] {
   const head = chain[0];
   const tail = chain.slice(1);
   const out: Statement[] = [];
 
-  // --- Structural calls that are not columns -------------------------------
   const structural = structuralStatement(head, tail, table, warnings);
   if (structural) {
     return structural;
@@ -635,7 +608,6 @@ function interpretChain(chain: Call[], warnings: string[], table: string): State
     }
   }
 
-  // `foreignId()->constrained()` style columns without an explicit target.
   if ((head.name === 'foreignId' || head.name === 'foreignUuid' || head.name === 'foreignUlid'
     || head.name === 'foreignIdFor') && hasForeign && !foreign.refTable) {
     foreign.refTable = guessTableFromColumn(columnName);
@@ -688,7 +660,6 @@ function interpretChain(chain: Call[], warnings: string[], table: string): State
   return out;
 }
 
-/** Index, key and drop statements, which do not define a column. */
 function structuralStatement(
   head: Call,
   tail: Call[],
@@ -840,7 +811,6 @@ function structuralStatement(
   }
 }
 
-/** `user_id` -> `users`, `parent_post_id` -> `parent_posts`. */
 export function guessTableFromColumn(column: string): string {
   const base = column.replace(/_(id|uuid|ulid)$/, '');
   return pluralize(base);
@@ -881,7 +851,6 @@ function appendNote(existing: string | undefined, addition: string): string {
   return existing ? `${existing}; ${addition}` : addition;
 }
 
-/** Convert a PHP default-value expression into DBML default syntax. */
 export function phpDefaultToDbml(raw: string | undefined): string | undefined {
   if (raw === undefined) {
     return undefined;
@@ -903,7 +872,6 @@ export function phpDefaultToDbml(raw: string | undefined): string | undefined {
   if (str !== undefined) {
     return `'${escapeSingle(str)}'`;
   }
-  // DB::raw('...'), new Expression('...'), now(), function calls, constants.
   const rawInner = /^(?:DB\s*::\s*raw|new\s+Expression)\s*\(([\s\S]*)\)$/.exec(value);
   if (rawInner) {
     const inner = stringValue(rawInner[1].trim()) ?? rawInner[1].trim();

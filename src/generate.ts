@@ -1,5 +1,3 @@
-/** Filesystem layer: find migrations, build the schema, write the DBML file. */
-
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { renderDbml, RenderOptions } from './dbml';
@@ -11,7 +9,6 @@ export interface GenerateOptions extends BuildOptions, RenderOptions {
   outputFolder: string;
   outputFileName: string;
   noteSource?: boolean;
-  /** Label used in the header comment instead of the absolute path. */
   sourceLabel?: string;
 }
 
@@ -27,7 +24,6 @@ export interface GenerateResult {
 
 export class GenerateError extends Error {}
 
-/** Collect `*.php` migration files, recursing into sub-folders. */
 export async function findMigrations(migrationsPath: string): Promise<string[]> {
   let entries;
   try {
@@ -44,8 +40,7 @@ export async function findMigrations(migrationsPath: string): Promise<string[]> 
       files.push(full);
     }
   }
-  // Laravel runs migrations in file-name order, and the timestamp prefix makes
-  // that chronological. Sort by base name so sub-folders interleave correctly.
+
   return files.sort((a, b) => {
     const byName = path.basename(a).localeCompare(path.basename(b));
     return byName !== 0 ? byName : a.localeCompare(b);
@@ -99,7 +94,6 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
   };
 }
 
-/** Build the DBML without touching the filesystem output. */
 export async function renderOnly(options: Omit<GenerateOptions, 'outputFolder' | 'outputFileName'>): Promise<{
   dbml: string;
   diagnostics: Diagnostic[];

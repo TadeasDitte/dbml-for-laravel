@@ -1,12 +1,6 @@
-/** Scanning helpers for reading PHP source without a full parser. */
-
 const OPENERS: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
 const CLOSERS = new Set([')', ']', '}']);
 
-/**
- * Replace every comment with equivalent-length whitespace, so that all
- * offsets into the source stay valid. String literals are left alone.
- */
 export function stripComments(source: string): string {
   const out: string[] = [];
   let i = 0;
@@ -58,7 +52,6 @@ function indexOrEnd(source: string, needle: string, from: number): number {
   return at === -1 ? source.length : at;
 }
 
-/** Index just past the string literal that starts at `start`. */
 export function skipString(source: string, start: number): number {
   const quote = source[start];
   let i = start + 1;
@@ -75,10 +68,6 @@ export function skipString(source: string, start: number): number {
   return source.length;
 }
 
-/**
- * Index of the bracket matching the one at `start`, or -1.
- * Skips over strings and comments inside.
- */
 export function matchBracket(source: string, start: number): number {
   const open = source[start];
   const close = OPENERS[open];
@@ -114,7 +103,6 @@ export function matchBracket(source: string, start: number): number {
   return -1;
 }
 
-/** Split `a, b, [c, d]` on top-level commas. */
 export function splitArgs(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -147,7 +135,6 @@ export function splitArgs(text: string): string[] {
   return parts;
 }
 
-/** Split a statement list on top-level semicolons. */
 export function splitStatements(text: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -184,14 +171,9 @@ export function splitStatements(text: string): string[] {
 
 export interface Call {
   name: string;
-  /** Raw argument source, trimmed. Empty when called without parentheses. */
   args: string[];
 }
 
-/**
- * Read a `->a(1)->b()` chain starting after the receiver.
- * `text` is the whole statement; `from` is the offset of the first `->`.
- */
 export function parseChain(text: string, from: number): Call[] {
   const calls: Call[] = [];
   let i = from;
@@ -224,7 +206,6 @@ export function parseChain(text: string, from: number): Call[] {
   return calls;
 }
 
-/** True when `arg` is a PHP string literal. */
 export function isStringLiteral(arg: string): boolean {
   const trimmed = arg.trim();
   return trimmed.length >= 2
@@ -232,7 +213,6 @@ export function isStringLiteral(arg: string): boolean {
     && skipString(trimmed, 0) === trimmed.length;
 }
 
-/** Unquote a PHP string literal, or return the raw text unchanged. */
 export function stringValue(arg: string | undefined): string | undefined {
   if (arg === undefined) {
     return undefined;
@@ -253,13 +233,11 @@ export function stringValue(arg: string | undefined): string | undefined {
     .replace(/\\(["\\$])/g, '$1');
 }
 
-/** Drop a `name:` prefix from a named argument. */
 export function stripNamedArg(arg: string): string {
   const match = /^\s*[A-Za-z_][A-Za-z0-9_]*\s*:(?!:)\s*/.exec(arg);
   return match ? arg.slice(match[0].length) : arg;
 }
 
-/** Find a named argument in a call's argument list. */
 export function namedArg(args: string[], name: string): string | undefined {
   const prefix = new RegExp(`^\\s*${name}\\s*:(?!:)\\s*`);
   for (const arg of args) {
@@ -270,10 +248,6 @@ export function namedArg(args: string[], name: string): string | undefined {
   return undefined;
 }
 
-/**
- * Positional argument at `position`, ignoring named arguments, or the value of
- * the named argument `name` when it is given that way instead.
- */
 export function argAt(args: string[], position: number, name?: string): string | undefined {
   const positional = args.filter((arg) => !/^\s*[A-Za-z_][A-Za-z0-9_]*\s*:(?!:)/.test(arg));
   const value = positional[position];
@@ -283,7 +257,6 @@ export function argAt(args: string[], position: number, name?: string): string |
   return name ? namedArg(args, name) : undefined;
 }
 
-/** Read a PHP array literal or single value into a list of strings. */
 export function arrayValues(arg: string | undefined): string[] {
   if (arg === undefined) {
     return [];
@@ -306,12 +279,10 @@ export function arrayValues(arg: string | undefined): string[] {
     .filter((value): value is string => value !== undefined);
 }
 
-/** `Status::Active->value` / `self::ACTIVE` -> a readable label. */
 function constantName(value: string): string | undefined {
   const match = /([A-Za-z_][A-Za-z0-9_]*)(?:->value)?\s*$/.exec(value.trim());
   if (!match) {
     return undefined;
   }
-  // Only accept enum/constant-looking references, not arbitrary expressions.
   return /^[A-Za-z_][A-Za-z0-9_:\\]*(?:->value)?$/.test(value.trim()) ? match[1] : undefined;
 }

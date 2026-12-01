@@ -19,9 +19,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 }
 
-export function deactivate(): void {
-  // Nothing to tear down; the output channel is disposed with the context.
-}
+export function deactivate(): void {}
 
 interface Resolved {
   folder: vscode.WorkspaceFolder;
@@ -38,18 +36,15 @@ function config(folder: vscode.WorkspaceFolder): vscode.WorkspaceConfiguration {
   return vscode.workspace.getConfiguration('laravel2dbml', folder.uri);
 }
 
-/** Resolve a possibly-relative setting against the workspace folder. */
 function resolvePath(folder: vscode.WorkspaceFolder, value: string): string {
   return path.isAbsolute(value) ? value : path.join(folder.uri.fsPath, value);
 }
 
-/** True when `target` sits inside the workspace folder. */
 function isInside(folder: vscode.WorkspaceFolder, target: string): boolean {
   const relative = path.relative(folder.uri.fsPath, target);
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
-/** Workspace-relative path when that reads well, absolute otherwise. */
 function displayPath(folder: vscode.WorkspaceFolder, target: string): string {
   return isInside(folder, target) ? path.relative(folder.uri.fsPath, target) : target;
 }

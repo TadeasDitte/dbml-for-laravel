@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * Standalone runner, handy for CI and for trying the parser without VS Code:
- *   npx laravel2dbml ./database/migrations ./dbml
- */
 
 import * as path from 'path';
 import { GenerateError, generate } from './generate';

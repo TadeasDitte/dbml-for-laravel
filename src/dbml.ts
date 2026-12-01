@@ -1,5 +1,3 @@
-/** Renders a Schema as DBML (the dbdiagram.io / dbml-core dialect). */
-
 import { Column, EnumDef, ForeignKey, Index, Schema, Table } from './types';
 
 export interface RenderOptions {
@@ -10,10 +8,6 @@ export interface RenderOptions {
   header?: string;
 }
 
-/**
- * DBML keywords and anything that is not a bare identifier must be quoted
- * with double quotes.
- */
 const RESERVED = new Set([
   'table', 'ref', 'enum', 'indexes', 'project', 'tablegroup', 'note', 'as',
   'pk', 'unique', 'increment', 'default', 'null', 'not',
@@ -23,14 +17,9 @@ function ident(name: string): string {
   if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED.has(name.toLowerCase())) {
     return name;
   }
-  // A DBML quoted identifier cannot hold a double quote, escaped or not.
   return `"${name.replace(/"/g, "'")}"`;
 }
 
-/**
- * Column types are bare identifiers, optionally parameterised. Anything else -
- * notably MySQL's `bigint unsigned` - has to be double quoted.
- */
 function typeName(type: string): string {
   if (/^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_,\s]*\))?$/.test(type)) {
     return type;
@@ -131,7 +120,6 @@ function renderTable(table: Table, options: RenderOptions): string {
   return lines.join('\n');
 }
 
-/** A single-column index that the column settings already express. */
 function isRedundant(index: Index, table: Table): boolean {
   if (index.columns.length !== 1 || index.kind) {
     return false;
@@ -227,5 +215,4 @@ function groupName(source: string | undefined): string {
     || 'ungrouped';
 }
 
-/** Exported for tests. */
 export const internals = { ident, typeName };

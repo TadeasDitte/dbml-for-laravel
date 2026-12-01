@@ -1,14 +1,7 @@
-/**
- * Replays the actions from every migration, in order, to build the final
- * shape of the database - so later migrations that add, change, rename or
- * drop columns are reflected in the output.
- */
-
 import { Action, Statement, guessTableFromColumn, parseMigration } from './parser';
 import { Column, Diagnostic, EnumDef, ForeignKey, Index, Schema, Table } from './types';
 
 export interface MigrationFile {
-  /** Display name, used in diagnostics and table groups. */
   name: string;
   contents: string;
 }
@@ -62,7 +55,6 @@ export function buildSchema(files: MigrationFile[], options: BuildOptions = {}):
     }
   }
 
-  // Drop refs that point at tables we are not emitting; dbdiagram rejects them.
   for (const table of list) {
     table.foreignKeys = table.foreignKeys.filter((fk) => {
       if (!known.has(fk.refTable)) {
@@ -130,8 +122,6 @@ function applyAction(
     case 'alterTable': {
       const table = tables.get(action.table);
       if (!table) {
-        // A table altered but never created here - most likely it lives in an
-        // earlier migration set. Record it so the columns are not lost.
         const created: Table = {
           name: action.table,
           columns: [],
@@ -197,7 +187,6 @@ function applyStatements(
         if (at === -1) {
           table.columns.push(column);
         } else {
-          // `->change()` and re-declarations replace the column in place.
           table.columns[at] = { ...table.columns[at], ...column };
         }
         if (column.unique) {
@@ -268,7 +257,6 @@ function applyStatements(
             return fk.columns.join(',') !== statement.columns.join(',');
           }
           if (statement.name) {
-            // Laravel's convention: {table}_{columns}_foreign.
             const expected = `${table.name}_${fk.columns.join('_')}_foreign`;
             return expected !== statement.name;
           }
@@ -290,7 +278,6 @@ function applyStatements(
   }
 }
 
-/** Add refs for `*_id` columns that clearly point at a table we know. */
 function inferRefs(table: Table, known: Set<string>): void {
   for (const column of table.columns) {
     if (!/_(id|uuid|ulid)$/.test(column.name) || column.primary) {
@@ -343,7 +330,6 @@ function truncate(value: string, max = 80): string {
   return single.length > max ? `${single.slice(0, max - 1)}…` : single;
 }
 
-/** Columns that make up a table's primary key, for ref targets. */
 export function primaryColumns(table: Table): Column[] {
   const flagged = table.columns.filter((column) => column.primary);
   if (flagged.length) {

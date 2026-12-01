@@ -1,8 +1,3 @@
-/**
- * Small English inflector, enough to mirror what Laravel's `Str::plural`
- * does for the table names `constrained()` and `foreignIdFor()` guess.
- */
-
 const IRREGULAR: Record<string, string> = {
   person: 'people',
   man: 'men',
@@ -73,7 +68,6 @@ const IRREGULAR: Record<string, string> = {
   mango: 'mangoes',
 };
 
-/** Words that are the same in singular and plural. */
 const UNCOUNTABLE = new Set([
   'equipment', 'information', 'rice', 'money', 'species', 'series', 'fish',
   'sheep', 'deer', 'news', 'audio', 'bison', 'chassis', 'data', 'feedback',
@@ -81,7 +75,6 @@ const UNCOUNTABLE = new Set([
   'offspring', 'police', 'staff', 'traffic', 'swine', 'aircraft', 'moose',
 ]);
 
-/** Pluralize a single lower-case word. */
 function pluralizeWord(word: string): string {
   const lower = word.toLowerCase();
   if (UNCOUNTABLE.has(lower)) {
@@ -90,7 +83,6 @@ function pluralizeWord(word: string): string {
   if (IRREGULAR[lower]) {
     return matchCase(word, IRREGULAR[lower]);
   }
-  // Already looks plural; leave it be.
   if (/(?:[^aeiou]s|ses|zes|xes|ches|shes|ies|ves)$/i.test(word) && !/ss$/i.test(word)) {
     return word;
   }
@@ -101,7 +93,6 @@ function pluralizeWord(word: string): string {
     return word + 'es';
   }
   if (/[^aeiou]o$/i.test(word)) {
-    // Most consonant+o nouns that take -es are in IRREGULAR; default to -s.
     return word + 's';
   }
   if (/fe$/i.test(word)) {
@@ -123,17 +114,12 @@ function matchCase(source: string, replacement: string): string {
   return replacement;
 }
 
-/**
- * Pluralize the last word of a snake_cased identifier, the way Laravel does
- * when it derives a table name (`blog_post` -> `blog_posts`).
- */
 export function pluralize(identifier: string): string {
   const parts = identifier.split('_');
   parts[parts.length - 1] = pluralizeWord(parts[parts.length - 1]);
   return parts.join('_');
 }
 
-/** `BlogPost` / `blogPost` -> `blog_post`. */
 export function snake(value: string): string {
   return value
     .replace(/([a-z\d])([A-Z])/g, '$1_$2')
@@ -142,7 +128,6 @@ export function snake(value: string): string {
     .toLowerCase();
 }
 
-/** Table name Laravel would derive from a model class name. */
 export function tableForModel(className: string): string {
   const base = className.split('\\').pop() ?? className;
   return pluralize(snake(base));

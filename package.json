@@ -2,10 +2,10 @@
   "name": "dbml-for-laravel",
   "displayName": "DBML for Laravel",
   "description": "Generate a DBML schema file from your Laravel migrations.",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "publisher": "TadeasDitte",
   "license": "AGPL-3.0-only",
-  "icon": "images/logo.png",  
+  "icon": "images/logo.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/TadeasDitte/dbml-for-laravel.git"

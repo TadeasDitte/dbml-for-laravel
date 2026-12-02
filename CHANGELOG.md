@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.0.0...v1.0.1) (2026-12-02)
+
+
+### Bug fixes
+
+* update vsce to support oidc ([9e6fd39](https://github.com/TadeasDitte/dbml-for-laravel/commit/9e6fd39abf33e6739227eb52d87995f6240d18d3))
+
 ## 1.0.0 (2026-12-02)
 
 

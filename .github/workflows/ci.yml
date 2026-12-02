@@ -49,7 +49,7 @@ jobs:
 
       # vsce runs `vscode:prepublish` (npm run compile) itself.
       - name: Package
-        run: npx vsce package --no-dependencies --out dbml-for-laravel.vsix
+        run: ./node_modules/.bin/vsce package --no-dependencies --out dbml-for-laravel.vsix
 
       - name: Check the VSIX contains the compiled entry point
         run: |

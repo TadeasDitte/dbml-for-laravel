@@ -1,0 +1,165 @@
+{
+  "name": "dbml-for-laravel",
+  "displayName": "DBML for Laravel",
+  "description": "Generate a DBML schema file from your Laravel migrations.",
+  "version": "1.1.0",
+  "publisher": "TadeasDitte",
+  "license": "AGPL-3.0-only",
+  "icon": "images/logo.png",  
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TadeasDitte/dbml-for-laravel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TadeasDitte/dbml-for-laravel/issues"
+  },
+  "homepage": "https://github.com/TadeasDitte/dbml-for-laravel#readme",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "laravel",
+    "dbml",
+    "dbdiagram",
+    "migrations",
+    "erd",
+    "php"
+  ],
+  "main": "./out/extension.js",
+  "bin": {
+    "dbml-for-laravel": "./out/cli.js"
+  },
+  "activationEvents": [
+    "workspaceContains:**/database/migrations/*.php",
+    "onCommand:dbmlForLaravel.generate",
+    "onCommand:dbmlForLaravel.generateTo",
+    "onCommand:dbmlForLaravel.preview"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "dbmlForLaravel.generate",
+        "title": "DBML for Laravel: Generate DBML File",
+        "category": "DBML for Laravel"
+      },
+      {
+        "command": "dbmlForLaravel.generateTo",
+        "title": "DBML for Laravel: Generate DBML File To Folder...",
+        "category": "DBML for Laravel"
+      },
+      {
+        "command": "dbmlForLaravel.preview",
+        "title": "DBML for Laravel: Preview DBML (unsaved)",
+        "category": "DBML for Laravel"
+      }
+    ],
+    "configuration": {
+      "title": "DBML for Laravel",
+      "properties": {
+        "dbmlForLaravel.migrationsPath": {
+          "type": "string",
+          "default": "database/migrations",
+          "markdownDescription": "Folder containing the Laravel migrations, relative to the workspace folder (or an absolute path). Migrations in sub-folders are included."
+        },
+        "dbmlForLaravel.outputFolder": {
+          "type": "string",
+          "default": "dbml",
+          "markdownDescription": "Folder the DBML file is written to, relative to the workspace folder (or an absolute path). Created if it does not exist."
+        },
+        "dbmlForLaravel.outputFileName": {
+          "type": "string",
+          "default": "schema.dbml",
+          "description": "File name of the generated DBML file."
+        },
+        "dbmlForLaravel.generateOnSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Regenerate the DBML file whenever a migration file inside the migrations folder is saved."
+        },
+        "dbmlForLaravel.openAfterGenerate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the generated DBML file in an editor after generating it."
+        },
+        "dbmlForLaravel.projectName": {
+          "type": "string",
+          "default": "",
+          "description": "Name used in the DBML `Project` block. Defaults to the workspace folder name."
+        },
+        "dbmlForLaravel.databaseType": {
+          "type": "string",
+          "default": "MySQL",
+          "enum": [
+            "MySQL",
+            "PostgreSQL",
+            "SQL Server",
+            "SQLite",
+            ""
+          ],
+          "description": "database_type recorded in the DBML Project block."
+        },
+        "dbmlForLaravel.excludeTables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "migrations"
+          ],
+          "description": "Table names to leave out of the generated DBML. Supports * wildcards."
+        },
+        "dbmlForLaravel.inferRelationships": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also add refs for `*_id` columns that have no explicit foreign key, when a table with the matching name exists."
+        },
+        "dbmlForLaravel.includeIndexes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Emit an `indexes { }` block for each table."
+        },
+        "dbmlForLaravel.includeTableGroups": {
+          "type": "boolean",
+          "default": false,
+          "description": "Group tables by the migration file they were created in using TableGroup blocks."
+        },
+        "dbmlForLaravel.sortTables": {
+          "type": "string",
+          "default": "migration",
+          "enum": [
+            "migration",
+            "alphabetical"
+          ],
+          "enumDescriptions": [
+            "Keep the order the tables are created in by the migrations.",
+            "Sort tables by name."
+          ],
+          "description": "Order of the tables in the generated file."
+        },
+        "dbmlForLaravel.noteSource": {
+          "type": "boolean",
+          "default": true,
+          "description": "Add a comment header recording when the file was generated and from where."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.9.1",
+    "typescript": "^5.7.2"
+  }
+}

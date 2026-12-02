@@ -31,6 +31,7 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 | `dbmlForLaravel.excludeTables` | `["migrations"]` | Tables to leave out. `*` wildcards work, e.g. `cache_*`. |
 | `dbmlForLaravel.inferRelationships` | `false` | Also add refs for `*_id` columns with no explicit foreign key, when a table of the matching name exists. |
 | `dbmlForLaravel.includeIndexes` | `true` | Emit `indexes { }` blocks. |
+| `dbmlForLaravel.enumStyle` | `inline` | `inline` writes `enum()` values on the column; `block` declares a named `Enum` block and uses it as the column type. |
 | `dbmlForLaravel.includeTableGroups` | `false` | Group tables by the migration that created them. |
 | `dbmlForLaravel.sortTables` | `migration` | `migration` keeps creation order; `alphabetical` sorts by name. |
 | `dbmlForLaravel.noteSource` | `true` | Add the generated-at header comment. |
@@ -59,7 +60,11 @@ the final state of the schema, not a dump of the first `Schema::create` it finds
 - Modifiers: `nullable()`, `default()` (including `DB::raw()`), `unsigned()`,
   `unique()`, `index()`, `primary()`, `comment()`, `useCurrent()`, `storedAs()`,
   `virtualAs()`. Positional and named arguments both work.
-- `enum()` columns become a real DBML `Enum` named `{table}_{column}`.
+- `enum()` columns keep their allowed values on the column, as
+  `status "enum('alive','dead','unknown')"`. Set `dbmlForLaravel.enumStyle` to
+  `block` to get a separate `Enum {table}_{column}` block instead. When the values
+  cannot be read from the migration (`enum('status', Status::values())`), the column
+  is written as a plain `"enum"` and the reason is reported.
 - Indexes, composite indexes and composite primary keys, `fullText()` and
   `spatialIndex()` (noted, since DBML has no keyword for them).
 - Foreign keys from `constrained()`, `foreign()->references()->on()`, `onDelete()` /
@@ -88,7 +93,7 @@ The same generator runs outside VS Code, which is handy in CI:
 npx dbml-for-laravel database/migrations dbml schema.dbml
 ```
 
-Options: `--infer`, `--no-indexes`, `--sort`, `--no-header`.
+Options: `--infer`, `--no-indexes`, `--sort`, `--no-header`, `--enum-blocks`.
 
 ## Development
 

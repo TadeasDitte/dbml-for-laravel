@@ -92,6 +92,7 @@ async function resolveOptions(): Promise<Resolved | undefined> {
       databaseType: settings.get<string>('databaseType', 'MySQL'),
       includeIndexes: settings.get<boolean>('includeIndexes', true),
       includeTableGroups: settings.get<boolean>('includeTableGroups', false),
+      enumStyle: settings.get<'inline' | 'block'>('enumStyle', 'inline'),
     },
     noteSource: settings.get<boolean>('noteSource', true),
     openAfterGenerate: settings.get<boolean>('openAfterGenerate', false),
@@ -188,7 +189,7 @@ function report(result: GenerateResult, resolved: Resolved, silent: boolean): vo
   const where = displayPath(resolved.folder, result.outputPath);
   const summary = `${result.tableCount} table${result.tableCount === 1 ? '' : 's'}`
     + `, ${result.refCount} ref${result.refCount === 1 ? '' : 's'}`
-    + (result.enumCount ? `, ${result.enumCount} enum${result.enumCount === 1 ? '' : 's'}` : '');
+    + (result.enumCount ? `, ${result.enumCount} enum column${result.enumCount === 1 ? '' : 's'}` : '');
   output.appendLine(
     `[${new Date().toLocaleTimeString()}] Wrote ${where} from ${result.migrationCount} migrations (${summary}).`,
   );

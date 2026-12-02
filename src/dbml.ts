@@ -5,6 +5,7 @@ export interface RenderOptions {
   databaseType?: string;
   includeIndexes?: boolean;
   includeTableGroups?: boolean;
+  enumStyle?: 'inline' | 'block';
   header?: string;
 }
 
@@ -21,7 +22,8 @@ function ident(name: string): string {
 }
 
 function typeName(type: string): string {
-  if (/^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_,\s]*\))?$/.test(type)) {
+  if (/^[A-Za-z_][A-Za-z0-9_]*(\([A-Za-z0-9_,\s]*\))?$/.test(type)
+    && !RESERVED.has(type.toLowerCase())) {
     return type;
   }
   return `"${type.replace(/"/g, "'")}"`;
@@ -48,12 +50,18 @@ export function renderDbml(schema: Schema, options: RenderOptions = {}): string 
     parts.push(lines.join('\n'));
   }
 
-  for (const item of schema.enums) {
-    parts.push(renderEnum(item));
+  const inlineEnums = options.enumStyle !== 'block'
+    ? new Map(schema.enums.map((item) => [item.name, item.values] as const))
+    : undefined;
+
+  if (!inlineEnums) {
+    for (const item of schema.enums) {
+      parts.push(renderEnum(item));
+    }
   }
 
   for (const table of schema.tables) {
-    parts.push(renderTable(table, options));
+    parts.push(renderTable(table, options, inlineEnums));
   }
 
   const refs = schema.tables.flatMap((table) => table.foreignKeys.map((fk) => renderRef(table, fk)));
@@ -88,7 +96,20 @@ function renderEnum(item: EnumDef): string {
   return lines.join('\n');
 }
 
-function renderTable(table: Table, options: RenderOptions): string {
+function inlineEnum(values: string[]): string {
+  return `enum(${values.map((value) => `'${value.replace(/'/g, '')}'`).join(',')})`;
+}
+
+function columnType(column: Column, inlineEnums?: Map<string, string[]>): string {
+  const values = column.enumName ? inlineEnums?.get(column.enumName) : undefined;
+  return typeName(values?.length ? inlineEnum(values) : column.type);
+}
+
+function renderTable(
+  table: Table,
+  options: RenderOptions,
+  inlineEnums?: Map<string, string[]>,
+): string {
   const lines = [`Table ${ident(table.name)} {`];
   const width = Math.max(0, ...table.columns.map((column) => ident(column.name).length));
 
@@ -96,7 +117,7 @@ function renderTable(table: Table, options: RenderOptions): string {
     const name = ident(column.name).padEnd(width);
     const settings = columnSettings(column, table);
     const suffix = settings.length ? ` [${settings.join(', ')}]` : '';
-    lines.push(`  ${name} ${typeName(column.type)}${suffix}`);
+    lines.push(`  ${name} ${columnType(column, inlineEnums)}${suffix}`);
   }
 
   if (options.includeIndexes !== false) {
@@ -215,4 +236,4 @@ function groupName(source: string | undefined): string {
     || 'ungrouped';
 }
 
-export const internals = { ident, typeName };
+export const internals = { ident, typeName, inlineEnum };

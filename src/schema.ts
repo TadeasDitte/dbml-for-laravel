@@ -178,10 +178,21 @@ function applyStatements(
       case 'column':
       case 'changeColumn': {
         const column = { ...statement.column };
-        if (statement.enumValues?.length) {
+        if (statement.enumValues) {
           const name = column.type;
-          enums.set(name, { name, values: statement.enumValues });
-          column.enumName = name;
+          if (statement.enumValues.length) {
+            enums.set(name, { name, values: statement.enumValues });
+            column.enumName = name;
+          } else if (enums.has(name)) {
+            column.enumName = name;
+          } else {
+            column.type = 'enum';
+            diagnostics.push({
+              file: file.name,
+              message: `Could not read the allowed values for \`${table.name}.${column.name}\`;`
+                + ' wrote it as a plain `enum` column.',
+            });
+          }
         }
         const at = table.columns.findIndex((item) => item.name === column.name);
         if (at === -1) {

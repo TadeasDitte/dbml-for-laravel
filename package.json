@@ -123,6 +123,19 @@
           "default": true,
           "description": "Emit an `indexes { }` block for each table."
         },
+        "dbmlForLaravel.enumStyle": {
+          "type": "string",
+          "default": "inline",
+          "enum": [
+            "inline",
+            "block"
+          ],
+          "markdownEnumDescriptions": [
+            "Write the allowed values on the column itself, as `enum('a','b')`.",
+            "Declare a separate `Enum <table>_<column>` block and use its name as the column type."
+          ],
+          "markdownDescription": "How `$table->enum()` columns are written: `inline` puts the values on the column, `block` declares a named `Enum` block."
+        },
         "dbmlForLaravel.includeTableGroups": {
           "type": "boolean",
           "default": false,

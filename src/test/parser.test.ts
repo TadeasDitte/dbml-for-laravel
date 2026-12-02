@@ -147,6 +147,49 @@ test('enum columns produce a DBML enum', () => {
   assert.strictEqual(schema.tables[0].columns[0].type, 'things_state');
 });
 
+test('enum columns render inline by default', () => {
+  const { schema } = schemaFor(
+    "Schema::create('npcs', fn ($t) => $t->enum('status', ['alive', 'dead', 'unknown'])->default('unknown'));",
+  );
+  const dbml = renderDbml(schema);
+  assert.ok(!dbml.includes('Enum '), `unexpected Enum block in:\n${dbml}`);
+  assert.ok(
+    dbml.includes("status \"enum('alive','dead','unknown')\" [not null, default: 'unknown']"),
+    dbml,
+  );
+});
+
+test('enumStyle block keeps the named Enum block', () => {
+  const { schema } = schemaFor(
+    "Schema::create('npcs', fn ($t) => $t->enum('status', ['alive', 'dead'])->default('alive'));",
+  );
+  const dbml = renderDbml(schema, { enumStyle: 'block' });
+  assert.ok(dbml.includes('Enum npcs_status {\n  alive\n  dead\n}'), dbml);
+  assert.ok(dbml.includes("status npcs_status [not null, default: 'alive']"), dbml);
+});
+
+test('enum columns with unreadable values do not reference a missing enum', () => {
+  const { schema, diagnostics } = schemaFor(
+    "Schema::create('npcs', fn ($t) => $t->enum('status', NpcStatus::values())->default('unknown'));",
+  );
+  assert.deepStrictEqual(schema.enums, []);
+  assert.strictEqual(schema.tables[0].columns[0].type, 'enum');
+  assert.ok(diagnostics.some((item) => /allowed values for `npcs.status`/.test(item.message)), 'no diagnostic');
+  for (const style of ['inline', 'block'] as const) {
+    const dbml = renderDbml(schema, { enumStyle: style });
+    assert.ok(dbml.includes('status "enum" [not null'), dbml);
+  }
+});
+
+test('a later enum change without readable values keeps the known values', () => {
+  const { schema } = buildSchema([
+    { name: 'a.php', contents: migration("Schema::create('npcs', fn ($t) => $t->enum('status', ['alive', 'dead']));") },
+    { name: 'b.php', contents: migration("Schema::table('npcs', fn ($t) => $t->enum('status', NpcStatus::values())->nullable()->change());") },
+  ]);
+  assert.deepStrictEqual(schema.enums, [{ name: 'npcs_status', values: ['alive', 'dead'] }]);
+  assert.ok(renderDbml(schema).includes("status \"enum('alive','dead')\" [null]"), renderDbml(schema));
+});
+
 test('unused enums are not emitted', () => {
   const { schema } = schemaFor(`Schema::create('things', function ($t) {
       $t->enum('state', ['a']);

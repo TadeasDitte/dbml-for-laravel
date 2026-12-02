@@ -27,11 +27,12 @@ async function main(argv: string[]): Promise<number> {
       inferRelationships: flags.has('--infer'),
       includeIndexes: !flags.has('--no-indexes'),
       sortTables: flags.has('--sort') ? 'alphabetical' : 'migration',
+      enumStyle: flags.has('--enum-blocks') ? 'block' : 'inline',
       noteSource: !flags.has('--no-header'),
     });
     process.stdout.write(
       `Wrote ${result.outputPath}: ${result.tableCount} tables, ${result.refCount} refs, `
-      + `${result.enumCount} enums, from ${result.migrationCount} migrations.\n`,
+      + `${result.enumCount} enum columns, from ${result.migrationCount} migrations.\n`,
     );
     for (const item of result.diagnostics) {
       process.stderr.write(`  note  ${item.file}: ${item.message}\n`);
@@ -54,6 +55,7 @@ function usage(): string {
     '  --infer        also add refs for *_id columns with no explicit foreign key',
     '  --no-indexes   leave out the indexes { } blocks',
     '  --sort         sort tables alphabetically instead of by migration order',
+    '  --enum-blocks  write enum columns as separate Enum blocks instead of inline types',
     '  --no-header    omit the generated-at header comment',
     '',
   ].join('\n');

@@ -76,6 +76,7 @@ export async function generate(options: GenerateOptions): Promise<GenerateResult
     databaseType: options.databaseType,
     includeIndexes: options.includeIndexes,
     includeTableGroups: options.includeTableGroups,
+    enumStyle: options.enumStyle,
     header,
   });
 
@@ -113,6 +114,7 @@ export async function renderOnly(options: Omit<GenerateOptions, 'outputFolder' |
       databaseType: options.databaseType,
       includeIndexes: options.includeIndexes,
       includeTableGroups: options.includeTableGroups,
+      enumStyle: options.enumStyle,
     }),
     diagnostics,
   };

@@ -16,8 +16,51 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 | **DBML for Laravel: Generate DBML File** | Writes the DBML to the folder in `dbmlForLaravel.outputFolder`. |
 | **DBML for Laravel: Generate DBML File To Folder...** | Asks for a folder, writes there, and offers to remember it as this project's default. |
 | **DBML for Laravel: Preview DBML (unsaved)** | Opens the DBML in a scratch editor without writing a file. |
+| **DBML for Laravel: Create Project Config File** | Writes a `dbml-for-laravel.json` holding the values currently in effect, ready to check in. |
+
+## Per-project config
+
+Settings live in your editor; they do not travel with the repository. When a project
+keeps its migrations somewhere other than `database/migrations` — a monorepo with the
+Laravel app under `backend/`, say — put a **`dbml-for-laravel.json`** in the project
+instead, and everyone who clones it, plus CI through the CLI, generates the same file
+with no local setup:
+
+```jsonc
+{
+  // paths are relative to this file
+  "migrationsPath": "backend/database/migrations",
+  "outputFolder": "docs/schema",
+  "outputFileName": "app.dbml",
+  "excludeTables": ["migrations", "cache_*"],
+  "enumStyle": "block"
+}
+```
+
+Run **Create Project Config File** to get one filled in with your current values.
+
+- Every setting below can go in the file, without the `dbmlForLaravel.` prefix. Keys
+  it does not know, and values of the wrong type, are ignored and reported in the
+  **DBML for Laravel** output channel rather than failing the run.
+- `//` and `/* */` comments and trailing commas are allowed, as in VS Code's own JSON
+  settings. The file name `.dbml-for-laravel.json` and the `.jsonc` extension work too.
+- **Relative paths are resolved against the folder holding the file**, not the
+  workspace folder, so a config at the repository root can point into a sub-folder.
+- The file is looked for in the workspace folder and then in each folder above it, so
+  opening `backend/` on its own still finds the config at the repository root.
+  Sub-folders are not searched: keep the file at the root of the folder you open, or
+  point `dbmlForLaravel.configFile` at it (the CLI, run from that sub-folder, finds it
+  by walking up).
+- **It wins over the editor settings**, being the project's own answer. Point
+  `dbmlForLaravel.configFile` at a different path to use that file instead, or set
+  `dbmlForLaravel.useProjectConfigFile` to `false` to ignore config files entirely.
+
+Editing the file takes effect on the next generate — no reload.
 
 ## Settings
+
+Each one can also be set per project in `dbml-for-laravel.json`, where the
+`dbmlForLaravel.` prefix is dropped, except for the last two.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -35,6 +78,8 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 | `dbmlForLaravel.includeTableGroups` | `false` | Group tables by the migration that created them. |
 | `dbmlForLaravel.sortTables` | `migration` | `migration` keeps creation order; `alphabetical` sorts by name. |
 | `dbmlForLaravel.noteSource` | `true` | Add the generated-at header comment. |
+| `dbmlForLaravel.useProjectConfigFile` | `true` | Read a `dbml-for-laravel.json` from the project and let it override these settings. |
+| `dbmlForLaravel.configFile` | `""` | Path of the config file to read, instead of searching for one. |
 
 All settings are per-workspace-folder, so a multi-root workspace can point each
 project at its own output folder.
@@ -90,17 +135,23 @@ reported in the output channel.
 The same generator runs outside VS Code, which is handy in CI:
 
 ```bash
+npx dbml-for-laravel                                    # reads dbml-for-laravel.json
 npx dbml-for-laravel database/migrations dbml schema.dbml
 ```
 
-Options: `--infer`, `--no-indexes`, `--sort`, `--no-header`, `--enum-blocks`.
+With no arguments it looks for `dbml-for-laravel.json` in the current directory and
+in each directory above it, and reports the one it used. Paths and flags given on the
+command line win over the file.
+
+Options: `--config <file>`, `--no-config`, `--infer`, `--no-indexes`, `--sort`,
+`--no-header`, `--enum-blocks`.
 
 ## Development
 
 ```bash
 npm install
 npm run compile
-npm test          # 28 unit tests
+npm test          # 46 unit tests
 ```
 
 `npm test` relies on the shell expanding `out/test/*.test.js`, so on Windows run

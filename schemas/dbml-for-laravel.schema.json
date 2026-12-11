@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DBML for Laravel project config",
+  "description": "Per-project settings for the DBML for Laravel extension and CLI. Relative paths are resolved against the folder holding this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional link to this schema."
+    },
+    "migrationsPath": {
+      "type": "string",
+      "default": "database/migrations",
+      "description": "Folder containing the Laravel migrations, relative to this file (or an absolute path). Migrations in sub-folders are included."
+    },
+    "outputFolder": {
+      "type": "string",
+      "default": "dbml",
+      "description": "Folder the DBML file is written to, relative to this file (or an absolute path). Created if it does not exist."
+    },
+    "outputFileName": {
+      "type": "string",
+      "default": "schema.dbml",
+      "description": "File name of the generated DBML file."
+    },
+    "projectName": {
+      "type": "string",
+      "description": "Name used in the DBML Project block. Defaults to the workspace folder name."
+    },
+    "databaseType": {
+      "type": "string",
+      "default": "MySQL",
+      "enum": ["MySQL", "PostgreSQL", "SQL Server", "SQLite", ""],
+      "description": "database_type recorded in the DBML Project block."
+    },
+    "excludeTables": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["migrations"],
+      "description": "Table names to leave out of the generated DBML. Supports * wildcards."
+    },
+    "inferRelationships": {
+      "type": "boolean",
+      "default": false,
+      "description": "Also add refs for *_id columns that have no explicit foreign key, when a table with the matching name exists."
+    },
+    "includeIndexes": {
+      "type": "boolean",
+      "default": true,
+      "description": "Emit an indexes { } block for each table."
+    },
+    "includeTableGroups": {
+      "type": "boolean",
+      "default": false,
+      "description": "Group tables by the migration file they were created in using TableGroup blocks."
+    },
+    "enumStyle": {
+      "type": "string",
+      "default": "inline",
+      "enum": ["inline", "block"],
+      "description": "How enum() columns are written: inline puts the values on the column, block declares a named Enum block."
+    },
+    "sortTables": {
+      "type": "string",
+      "default": "migration",
+      "enum": ["migration", "alphabetical"],
+      "description": "Order of the tables in the generated file."
+    },
+    "noteSource": {
+      "type": "boolean",
+      "default": true,
+      "description": "Add a comment header recording when the file was generated and from where."
+    },
+    "generateOnSave": {
+      "type": "boolean",
+      "default": false,
+      "description": "Regenerate the DBML file whenever a migration file inside the migrations folder is saved."
+    },
+    "openAfterGenerate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Open the generated DBML file in an editor after generating it."
+    }
+  }
+}

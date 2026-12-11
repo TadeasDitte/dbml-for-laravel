@@ -1,5 +1,13 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import {
+  CONFIG_FILE_NAMES,
+  LoadedConfig,
+  ProjectConfig,
+  loadProjectConfig,
+  resolveConfigPath,
+  serializeConfig,
+} from './config';
 import { GenerateError, GenerateResult, generate, renderOnly } from './generate';
 import { BuildOptions } from './schema';
 import { RenderOptions } from './dbml';
@@ -15,6 +23,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('dbmlForLaravel.generate', () => runGenerate()),
     vscode.commands.registerCommand('dbmlForLaravel.generateTo', () => runGenerateTo()),
     vscode.commands.registerCommand('dbmlForLaravel.preview', () => runPreview()),
+    vscode.commands.registerCommand('dbmlForLaravel.createConfigFile', () => runCreateConfigFile()),
     vscode.workspace.onDidSaveTextDocument((document) => onSave(document)),
   );
 }
@@ -30,10 +39,12 @@ interface Resolved {
   render: RenderOptions;
   noteSource: boolean;
   openAfterGenerate: boolean;
+  /** The project config file the values came from, when one was found and used. */
+  configFile?: string;
 }
 
 function config(folder: vscode.WorkspaceFolder): vscode.WorkspaceConfiguration {
-  return vscode.workspace.getConfiguration('dbml-for-laravel', folder.uri);
+  return vscode.workspace.getConfiguration('dbmlForLaravel', folder.uri);
 }
 
 function resolvePath(folder: vscode.WorkspaceFolder, value: string): string {
@@ -71,31 +82,68 @@ async function pickFolder(): Promise<vscode.WorkspaceFolder | undefined> {
   return picked;
 }
 
-async function resolveOptions(): Promise<Resolved | undefined> {
-  const folder = await pickFolder();
+/**
+ * Loads the `dbml-for-laravel.json` that applies to this workspace folder, searching
+ * the folder and then its parents, so a repository root can configure an app that is
+ * opened on its own. Returns an empty config when the feature is switched off or no
+ * file exists.
+ */
+async function loadFolderConfig(folder: vscode.WorkspaceFolder): Promise<LoadedConfig> {
+  const settings = config(folder);
+  if (!settings.get<boolean>('useProjectConfigFile', true)) {
+    return { config: {}, warnings: [] };
+  }
+  const explicitPath = settings.get<string>('configFile', '').trim() || undefined;
+  const loaded = await loadProjectConfig(folder.uri.fsPath, { explicitPath });
+
+  if (explicitPath && !loaded.path) {
+    vscode.window.showWarningMessage(
+      `DBML for Laravel: no config file at ${explicitPath} (dbmlForLaravel.configFile).`,
+    );
+    return { config: {}, warnings: [] };
+  }
+  for (const warning of loaded.warnings) {
+    output.appendLine(`  ${loaded.path ?? explicitPath}: ${warning}`);
+  }
+  return loaded;
+}
+
+async function resolveOptions(target?: vscode.WorkspaceFolder): Promise<Resolved | undefined> {
+  const folder = target ?? await pickFolder();
   if (!folder) {
     return undefined;
   }
   const settings = config(folder);
+  const loaded = await loadFolderConfig(folder);
+  const file = loaded.config;
+
+  // The checked-in config file is the project's own answer, so it wins over the
+  // editor's settings; `dbmlForLaravel.useProjectConfigFile` turns that off.
+  const settingPath = (key: 'migrationsPath' | 'outputFolder', fallback: string): string =>
+    file[key] !== undefined
+      ? resolveConfigPath(loaded, file[key] as string)
+      : resolvePath(folder, settings.get<string>(key, fallback));
+
   return {
     folder,
-    migrationsPath: resolvePath(folder, settings.get<string>('migrationsPath', 'database/migrations')),
-    outputFolder: resolvePath(folder, settings.get<string>('outputFolder', 'dbml')),
-    outputFileName: settings.get<string>('outputFileName', 'schema.dbml') || 'schema.dbml',
+    configFile: loaded.path,
+    migrationsPath: settingPath('migrationsPath', 'database/migrations'),
+    outputFolder: settingPath('outputFolder', 'dbml'),
+    outputFileName: file.outputFileName || settings.get<string>('outputFileName', 'schema.dbml') || 'schema.dbml',
     build: {
-      excludeTables: settings.get<string[]>('excludeTables', ['migrations']),
-      inferRelationships: settings.get<boolean>('inferRelationships', false),
-      sortTables: settings.get<'migration' | 'alphabetical'>('sortTables', 'migration'),
+      excludeTables: file.excludeTables ?? settings.get<string[]>('excludeTables', ['migrations']),
+      inferRelationships: file.inferRelationships ?? settings.get<boolean>('inferRelationships', false),
+      sortTables: file.sortTables ?? settings.get<'migration' | 'alphabetical'>('sortTables', 'migration'),
     },
     render: {
-      projectName: settings.get<string>('projectName', '') || folder.name,
-      databaseType: settings.get<string>('databaseType', 'MySQL'),
-      includeIndexes: settings.get<boolean>('includeIndexes', true),
-      includeTableGroups: settings.get<boolean>('includeTableGroups', false),
-      enumStyle: settings.get<'inline' | 'block'>('enumStyle', 'inline'),
+      projectName: file.projectName || settings.get<string>('projectName', '') || folder.name,
+      databaseType: file.databaseType ?? settings.get<string>('databaseType', 'MySQL'),
+      includeIndexes: file.includeIndexes ?? settings.get<boolean>('includeIndexes', true),
+      includeTableGroups: file.includeTableGroups ?? settings.get<boolean>('includeTableGroups', false),
+      enumStyle: file.enumStyle ?? settings.get<'inline' | 'block'>('enumStyle', 'inline'),
     },
-    noteSource: settings.get<boolean>('noteSource', true),
-    openAfterGenerate: settings.get<boolean>('openAfterGenerate', false),
+    noteSource: file.noteSource ?? settings.get<boolean>('noteSource', true),
+    openAfterGenerate: file.openAfterGenerate ?? settings.get<boolean>('openAfterGenerate', false),
   };
 }
 
@@ -147,15 +195,115 @@ async function runGenerateTo(): Promise<void> {
   const target = picked[0].fsPath;
   await runGenerate(target);
 
+  const where = resolved.configFile
+    ? path.basename(resolved.configFile)
+    : 'this project\'s settings';
   const shown = displayPath(resolved.folder, target);
   const answer = await vscode.window.showInformationMessage(
-    `Save ${shown} as the default output folder for this project?`,
+    `Save ${shown} as the default output folder in ${where}?`,
     'Save as default',
     'Not now',
   );
-  if (answer === 'Save as default') {
-    await config(resolved.folder).update('outputFolder', shown, vscode.ConfigurationTarget.WorkspaceFolder);
+  if (answer !== 'Save as default') {
+    return;
   }
+  if (resolved.configFile) {
+    await saveToConfigFile(resolved.configFile, 'outputFolder', relativeToConfig(resolved.configFile, target));
+    return;
+  }
+  await config(resolved.folder).update('outputFolder', shown, vscode.ConfigurationTarget.WorkspaceFolder);
+}
+
+function relativeToConfig(configFile: string, target: string): string {
+  const relative = path.relative(path.dirname(configFile), target);
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
+    return target;
+  }
+  return relative.split(path.sep).join('/');
+}
+
+/**
+ * Writes one value into an existing config file. The file is re-serialised, so a file
+ * carrying comments is left alone and the user is told to make the change themselves.
+ */
+async function saveToConfigFile(
+  configFile: string,
+  key: keyof ProjectConfig,
+  value: string,
+): Promise<void> {
+  const uri = vscode.Uri.file(configFile);
+  const bytes = await vscode.workspace.fs.readFile(uri);
+  const text = Buffer.from(bytes).toString('utf8');
+
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    vscode.window.showWarningMessage(
+      `DBML for Laravel: could not update ${path.basename(configFile)} automatically`
+      + ' (it has comments or is not valid JSON). Set'
+      + ` "${key}": ${JSON.stringify(value)} there by hand.`,
+    );
+    return;
+  }
+  parsed[key] = value;
+  await vscode.workspace.fs.writeFile(uri, Buffer.from(`${JSON.stringify(parsed, null, 2)}\n`, 'utf8'));
+  output.appendLine(`Set "${key}" to ${value} in ${configFile}.`);
+}
+
+/**
+ * Writes a `dbml-for-laravel.json` holding the values currently in effect, so the
+ * project can be configured once and shared with everyone who clones it.
+ */
+async function runCreateConfigFile(): Promise<void> {
+  const folder = await pickFolder();
+  if (!folder) {
+    return;
+  }
+  const resolved = await resolveOptions(folder);
+  if (!resolved) {
+    return;
+  }
+  const target = vscode.Uri.file(path.join(folder.uri.fsPath, CONFIG_FILE_NAMES[0]));
+
+  let exists = true;
+  try {
+    await vscode.workspace.fs.stat(target);
+  } catch {
+    exists = false;
+  }
+  if (exists) {
+    const answer = await vscode.window.showWarningMessage(
+      `${CONFIG_FILE_NAMES[0]} already exists in ${folder.name}. Overwrite it?`,
+      { modal: true },
+      'Overwrite',
+    );
+    if (answer !== 'Overwrite') {
+      return;
+    }
+  }
+
+  const draft: ProjectConfig = {
+    migrationsPath: toPortable(displayPath(folder, resolved.migrationsPath)),
+    outputFolder: toPortable(displayPath(folder, resolved.outputFolder)),
+    outputFileName: resolved.outputFileName,
+    excludeTables: resolved.build.excludeTables,
+    inferRelationships: resolved.build.inferRelationships,
+    includeIndexes: resolved.render.includeIndexes,
+    includeTableGroups: resolved.render.includeTableGroups,
+    enumStyle: resolved.render.enumStyle,
+    sortTables: resolved.build.sortTables,
+    noteSource: resolved.noteSource,
+  };
+
+  await vscode.workspace.fs.writeFile(target, Buffer.from(serializeConfig(draft), 'utf8'));
+  output.appendLine(`Wrote ${target.fsPath}.`);
+  const document = await vscode.workspace.openTextDocument(target);
+  await vscode.window.showTextDocument(document, { preview: false });
+}
+
+function toPortable(value: string): string {
+  return value.split(path.sep).join('/');
 }
 
 async function runPreview(): Promise<void> {
@@ -191,7 +339,8 @@ function report(result: GenerateResult, resolved: Resolved, silent: boolean): vo
     + `, ${result.refCount} ref${result.refCount === 1 ? '' : 's'}`
     + (result.enumCount ? `, ${result.enumCount} enum column${result.enumCount === 1 ? '' : 's'}` : '');
   output.appendLine(
-    `[${new Date().toLocaleTimeString()}] Wrote ${where} from ${result.migrationCount} migrations (${summary}).`,
+    `[${new Date().toLocaleTimeString()}] Wrote ${where} from ${result.migrationCount} migrations (${summary})`
+    + `${resolved.configFile ? `, configured by ${resolved.configFile}` : ''}.`,
   );
 
   if (resolved.openAfterGenerate) {
@@ -231,11 +380,15 @@ async function onSave(document: vscode.TextDocument): Promise<void> {
   if (!folder) {
     return;
   }
+  const loaded = await loadFolderConfig(folder);
   const settings = config(folder);
-  if (!settings.get<boolean>('generateOnSave', false)) {
+  const generateOnSave = loaded.config.generateOnSave ?? settings.get<boolean>('generateOnSave', false);
+  if (!generateOnSave) {
     return;
   }
-  const migrations = resolvePath(folder, settings.get<string>('migrationsPath', 'database/migrations'));
+  const migrations = loaded.config.migrationsPath !== undefined
+    ? resolveConfigPath(loaded, loaded.config.migrationsPath)
+    : resolvePath(folder, settings.get<string>('migrationsPath', 'database/migrations'));
   const relative = path.relative(migrations, document.uri.fsPath);
   if (relative.startsWith('..') || path.isAbsolute(relative)) {
     return;

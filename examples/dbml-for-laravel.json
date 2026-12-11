@@ -1,0 +1,11 @@
+{
+  // Per-project config, checked in next to the project it describes.
+  // It overrides the dbmlForLaravel.* settings, so everyone who clones the
+  // repository - and CI, through the CLI - generates the same file.
+  "migrationsPath": "database/migrations",
+  "outputFolder": "dbml",
+  "outputFileName": "schema.dbml",
+  "excludeTables": ["migrations"],
+  "enumStyle": "inline",
+  "sortTables": "migration"
+}

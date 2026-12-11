@@ -36,9 +36,14 @@
   },
   "activationEvents": [
     "workspaceContains:**/database/migrations/*.php",
+    "workspaceContains:**/.dbml-for-laravel.jsonc",
+    "workspaceContains:**/dbml-for-laravel.jsonc",
+    "workspaceContains:**/.dbml-for-laravel.json",
+    "workspaceContains:**/dbml-for-laravel.json",
     "onCommand:dbmlForLaravel.generate",
     "onCommand:dbmlForLaravel.generateTo",
-    "onCommand:dbmlForLaravel.preview"
+    "onCommand:dbmlForLaravel.preview",
+    "onCommand:dbmlForLaravel.createConfigFile"
   ],
   "contributes": {
     "commands": [
@@ -56,11 +61,26 @@
         "command": "dbmlForLaravel.preview",
         "title": "DBML for Laravel: Preview DBML (unsaved)",
         "category": "DBML for Laravel"
+      },
+      {
+        "command": "dbmlForLaravel.createConfigFile",
+        "title": "DBML for Laravel: Create Project Config File",
+        "category": "DBML for Laravel"
       }
     ],
     "configuration": {
       "title": "DBML for Laravel",
       "properties": {
+        "dbmlForLaravel.useProjectConfigFile": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Read a `dbml-for-laravel.json` file from the project, when there is one, and let it override these settings. The file is looked for in the workspace folder and then in its parent folders."
+        },
+        "dbmlForLaravel.configFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Path of the project config file to read, relative to the workspace folder (or an absolute path). Leave empty to search for `dbml-for-laravel.json` in the workspace folder and its parents."
+        },
         "dbmlForLaravel.migrationsPath": {
           "type": "string",
           "default": "database/migrations",
@@ -160,7 +180,18 @@
           "description": "Add a comment header recording when the file was generated and from where."
         }
       }
-    }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": [
+          "dbml-for-laravel.json",
+          ".dbml-for-laravel.json",
+          "dbml-for-laravel.jsonc",
+          ".dbml-for-laravel.jsonc"
+        ],
+        "url": "./schemas/dbml-for-laravel.schema.json"
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p ./",

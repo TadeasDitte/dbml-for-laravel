@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.1.0...v1.2.0) (2026-12-11)
+
+
+### Features
+
+* per project configs ([a5235ff](https://github.com/TadeasDitte/dbml-for-laravel/commit/a5235fffee70e8bbcf7922189f9410c9b8522206))
+
 ## [1.1.0](https://github.com/TadeasDitte/dbml-for-laravel/compare/v1.0.1...v1.1.0) (2026-12-02)
 
 
